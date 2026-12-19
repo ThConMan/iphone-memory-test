@@ -31,7 +31,8 @@ static const struct { const char *name; uint32_t at, size; int prot; } blocks[] 
     {"hardware registers", 0xCC000000, 0x10000, PROT_READ | PROT_WRITE},
     {"locked cache", 0xE0000000, 0x10000, PROT_READ | PROT_WRITE},
 };
-static const uint64_t bases[] = {0x7000000000, 0x10000000000, 0x6000000000, 0x5000000000, 0x4000000000, 0x3000000000, 0x2000000000};
+static const uint64_t bases[] = {0x7100000000, 0x7200000000, 0x7400000000, 0x7800000000, 0x7C00000000, 0x7000000000,
+                                 0x10000000000, 0x400000000, 0x800000000, 0xC00000000};
 enum { SHM, FILE_BACKED, REMAP, METHODS };
 static const char *const methods[] = {"shm_open", "temporary file", "vm_remap"};
 
@@ -168,9 +169,10 @@ int run_probe(const char *tmp_dir, char *out, size_t size) {
     for (size_t b = 0; b < COUNT(bases); b++) {
         say("\nAddress 0x%llx\n", (unsigned long long)bases[b]);
         int blocks_ok = check_blocks(bases[b]);
+        if (!blocks_ok) continue;
         for (int m = 0; m < METHODS; m++) {
             int score = check_sharing(bases[b], m, tmp_dir);
-            if (blocks_ok && score > best) { best = score; best_method = m; best_base = bases[b]; }
+            if (score > best) { best = score; best_method = m; best_base = bases[b]; }
         }
     }
     if (best) say("\nRESULT: PASS at 0x%llx using %s, with %d of %d extra views\n", (unsigned long long)best_base,
