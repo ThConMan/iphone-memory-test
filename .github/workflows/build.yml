@@ -1,0 +1,18 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MemoryTest
+          path: build/MemoryTest-unsigned.ipa
+          if-no-files-found: error
